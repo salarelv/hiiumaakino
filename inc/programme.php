@@ -142,6 +142,7 @@ function hiiumaa_kino_programme() {
 		$start = Helpers::format_datetime( $event->get_field( 'time' ) );
 		$venue = $event->get_venue();
 		$s     = array(
+			'event_id'    => $event->get_remote_id(),
 			'film_id'     => $film_id,
 			'start'       => $start,
 			'iso'         => $start->format( 'Y-m-d\TH:i' ),

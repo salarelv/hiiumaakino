@@ -85,6 +85,7 @@ $arrow     = '<svg aria-hidden="true" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"
 										<span class="showtime__venue"><?php echo esc_html( $s['venue'] ); ?></span>
 										<span class="showtime__cta"><?php esc_html_e( 'Osta pilet', 'tailpress' ); ?><?php echo $arrow; ?></span>
 									</a>
+									<?php hiiumaa_kino_screening_reminder_controls( $s, $film['title'] ); ?>
 								</li>
 							<?php endforeach; ?>
 						</ul>

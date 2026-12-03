@@ -1,0 +1,15 @@
+{
+    "name": "hiiumaa-kino/theme",
+    "description": "Runtime dependencies for the Hiiumaa Kino WordPress theme",
+    "type": "wordpress-theme",
+    "license": "MIT",
+    "require": {
+        "minishlink/web-push": "^9.0.4"
+    },
+    "config": {
+        "platform": {
+            "php": "8.1.0"
+        },
+        "sort-packages": true
+    }
+}
