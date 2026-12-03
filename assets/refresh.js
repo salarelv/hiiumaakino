@@ -41,8 +41,8 @@
       var key = el.getAttribute('data-rel-day');
       var d = parseLocal(key);
       var rel = relDay(key);
-      var short = el.getAttribute('data-rel-style') === 'short';
-      el.textContent = rel || (short ? WD[d.getDay()] : WD[d.getDay()] + ' ' + d.getDate() + '.' + pad(d.getMonth() + 1));
+      var style = el.getAttribute('data-rel-style');
+      el.textContent = rel || (style === 'long' ? WD_LONG[d.getDay()].toLowerCase() : style === 'short' ? WD[d.getDay()] : WD[d.getDay()] + ' ' + d.getDate() + '.' + pad(d.getMonth() + 1));
       el.classList.toggle('is-soon', !!rel);
     });
   }
@@ -92,6 +92,69 @@
       });
     }
   }
+
+  /* ---- Film page: drop screenings that have started, play the trailer in place ---- */
+  var ticket = document.querySelector('.ticket__list');
+  if (ticket) {
+    ticket.querySelectorAll('.ticket__row').forEach(function (row) {
+      if (parseLocal(row.dataset.start) < now) row.remove();
+    });
+    var rows = ticket.querySelectorAll('.ticket__row');
+    if (!rows.length) {
+      ticket.hidden = true;
+      var over = document.querySelector('[data-ticket-empty]');
+      if (over) over.hidden = false;
+    }
+    // A long run of screenings shows the first five and a button for the rest.
+    if (rows.length > 6) {
+      for (var i = 5; i < rows.length; i++) rows[i].hidden = true;
+      var more = document.createElement('button');
+      more.type = 'button';
+      more.className = 'ticket__more';
+      more.textContent = 'Näita kõiki seansse (' + rows.length + ')';
+      more.addEventListener('click', function () {
+        rows.forEach(function (r) { r.hidden = false; });
+        more.remove();
+        rows[5].querySelector('a').focus();
+      });
+      ticket.after(more);
+    }
+  }
+  // YouTube has no large thumbnail for some videos and then serves a 120px placeholder.
+  document.querySelectorAll('img[data-fallback]').forEach(function (img) {
+    var fallback = function () { img.src = img.dataset.fallback; };
+    var check = function () { if (img.naturalWidth && img.naturalWidth <= 120) fallback(); };
+    if (img.complete) check(); else img.addEventListener('load', check, { once: true });
+    img.addEventListener('error', fallback, { once: true });
+  });
+  // "Vaata treilerit" in the hero goes to the trailer and starts it.
+  document.querySelectorAll('a[href="#treiler"]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      var play = document.querySelector('[data-youtube]');
+      var box = document.getElementById('treiler');
+      if (!play || !box) return;
+      e.preventDefault();
+      box.scrollIntoView({ block: 'center' });
+      play.click();
+    });
+  });
+  document.querySelectorAll('[data-youtube]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      var frame = document.createElement('iframe');
+      frame.src = 'https://www.youtube-nocookie.com/embed/' + a.dataset.youtube + '?autoplay=1&rel=0';
+      frame.title = 'Treiler: ' + (a.dataset.title || '');
+      frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      frame.allowFullscreen = true;
+      var box = document.createElement('div');
+      box.className = 'film-trailer__frame';
+      box.appendChild(frame);
+      a.replaceWith(box);
+      frame.focus();
+    });
+  });
+
   labelDays();
 
   /* ---- Programme filters ---- */

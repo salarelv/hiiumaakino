@@ -1,6 +1,7 @@
 <?php
 require_once get_template_directory() . '/inc/upcoming-films.php';
 require_once get_template_directory() . '/inc/programme.php';
+require_once get_template_directory() . '/inc/film.php';
 
 /**
  * Theme setup.
@@ -48,10 +49,9 @@ function tailpress_enqueue_scripts() {
 	$theme   = wp_get_theme();
 	$dir     = get_template_directory();
 	$uri     = get_template_directory_uri();
-	$is_home = hiiumaa_kino_is_programme_page();
 	$deps    = array();
 
-	if ( ! $is_home ) {
+	if ( ! hiiumaa_kino_is_refreshed_page() ) {
 		wp_enqueue_style( 'tailpress', tailpress_asset( 'css/app.css' ), array(), filemtime( $dir . '/css/app.css' ) );
 		wp_enqueue_style( 'satoshi', tailpress_asset( 'fonts/Satoshi/stylesheet.css' ), array(), $theme->get( 'Version' ) );
 		$deps = array( 'tailpress', 'satoshi' );
@@ -66,18 +66,23 @@ function hiiumaa_kino_is_programme_page() {
 	return is_page_template( 'page-programme.php' );
 }
 
+/** Pages styled only by assets/refresh.css: the front page programme and the film pages. */
+function hiiumaa_kino_is_refreshed_page() {
+	return hiiumaa_kino_is_programme_page() || hiiumaa_kino_is_film_page();
+}
+
 /**
- * The front page has its own filters, so it does not need the Kinola filter form assets
- * (kinola.css, select2, kinola.js and jQuery).
+ * The front page has its own filters and the film page has none, so neither needs the Kinola
+ * filter form assets (kinola.css, select2, kinola.js and jQuery). The film page keeps PhotoSwipe.
  */
 add_filter( 'kinola/assets/css', function ( $load ) {
-	return hiiumaa_kino_is_programme_page() ? false : $load;
+	return hiiumaa_kino_is_refreshed_page() ? false : $load;
 } );
 add_filter( 'kinola/assets/select2', function ( $load ) {
-	return hiiumaa_kino_is_programme_page() ? false : $load;
+	return hiiumaa_kino_is_refreshed_page() ? false : $load;
 } );
 add_action( 'wp_enqueue_scripts', function () {
-	if ( hiiumaa_kino_is_programme_page() ) {
+	if ( hiiumaa_kino_is_refreshed_page() ) {
 		wp_dequeue_script( 'kinola' );
 	}
 }, 100 );

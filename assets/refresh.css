@@ -502,3 +502,206 @@ main .container::before { content: none !important; display: none !important; }
 /* Donation page open: the heart turns green to match the border. */
 .primary-nav .nav-cta--ghost.is-current svg { color: var(--green); }
 .primary-nav .nav-cta--ghost.is-current svg path { fill: currentColor; }
+
+/* ---------- Film page (kinola-templates/film.php) ---------- */
+.film-hero {
+  position: relative; isolation: isolate; overflow: hidden;
+  background: var(--navy-950); color: #fff;
+}
+.film-hero__backdrop {
+  position: absolute; inset: 0; z-index: -2;
+  width: 100%; height: 100%; object-fit: cover; object-position: center 30%;
+  opacity: .5;
+}
+/* No still in Kinola: the poster, blurred, gives the hero the film's colours. */
+/* The film's image as a colour field, not a picture: blurred so no stray lettering from a still's
+   artwork shows behind the title or the ticket. Scaled so blurred edges and baked-in black bars fall outside. */
+.film-hero__backdrop { filter: blur(28px) saturate(1.35); transform: scale(1.3); opacity: .9; }
+.film-hero--poster .film-hero__backdrop { opacity: 1; }
+/* Without a still the poster's colours carry the hero, so the navy wash is lighter. */
+.film-hero--poster::before {
+  background:
+    linear-gradient(90deg, rgba(2,22,56,.9) 0%, rgba(2,22,56,.62) 45%, rgba(2,22,56,.4) 75%, rgba(2,22,56,.55) 100%),
+    linear-gradient(0deg, rgba(2,22,56,.75) 0%, rgba(2,22,56,0) 45%);
+}
+.film-hero::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background:
+    linear-gradient(90deg, rgba(2,22,56,.94) 0%, rgba(2,22,56,.78) 40%, rgba(2,22,56,.35) 72%, rgba(2,22,56,.5) 100%),
+    linear-gradient(0deg, rgba(2,22,56,.85) 0%, rgba(2,22,56,0) 40%);
+}
+.film-hero__inner {
+  --poster-w: 240px; --poster-gap: 40px;
+  display: grid; grid-template-columns: minmax(0, 1fr) 420px; grid-template-rows: auto 1fr;
+  gap: 16px 56px; padding-block: 20px 48px;
+}
+.film-hero__back {
+  grid-column: 1 / -1; grid-row: 1; justify-self: start;
+  display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 6px 14px 6px 8px; margin-left: -8px;
+  border-radius: 999px; color: rgba(255,255,255,.8); font-weight: 600; font-size: 15px; text-decoration: none;
+  transition: background-color .15s, color .15s;
+}
+.film-hero__back:hover { background: rgba(255,255,255,.1); color: #fff; }
+.film-hero__back svg { width: 20px; height: 20px; }
+.film-hero__main { grid-column: 1; grid-row: 2; display: grid; grid-template-columns: var(--poster-w) minmax(0, 1fr); gap: var(--poster-gap); align-items: start; }
+.film-hero__poster {
+  width: 100%; height: auto; aspect-ratio: 675 / 1000; object-fit: cover;
+  border-radius: var(--radius-sm); box-shadow: 0 24px 48px -16px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.08);
+}
+.film-hero__text { padding-top: 8px; }
+.film-hero__title {
+  font-size: clamp(36px, 4.4vw, 60px); line-height: 1.02; font-weight: 900; letter-spacing: -.03em;
+  text-wrap: pretty; /* balance strands short words ("Kurjad") on a line of their own */
+}
+.film-hero__original { margin-top: 10px; font-size: 17px; font-weight: 500; color: rgba(255,255,255,.8); }
+.film-facts { display: flex; flex-wrap: wrap; gap: 14px 32px; margin: 24px 0 0; }
+.film-facts dt { font-size: 14px; font-weight: 600; color: rgba(255,255,255,.74); }
+.film-facts dd { margin-top: 2px; font-size: 17px; font-weight: 700; }
+.film-facts .age { font-size: 13px; vertical-align: 1px; }
+.film-hero .age--family { color: #9fe9cf; background: rgba(10,201,137,.14); }
+.film-hero .age--ms12, .film-hero .age--k12, .film-hero .age--other { color: #c9d8f3; background: rgba(255,255,255,.08); }
+.film-hero__trailer { margin-top: 28px; }
+/* The trailer button sits under the facts on wide screens and after the screenings on narrow ones. */
+.film-hero__trailer--narrow { display: none; }
+.film-hero__trailer svg { width: 18px; height: 18px; margin-left: -4px; }
+
+/* The ticket: screenings in a white card whose stub carries the brand's dashed stripe. */
+.ticket {
+  --stub: 34px;
+  container: ticket / inline-size;
+  grid-column: 2; grid-row: 2; align-self: start;
+  position: relative; padding: 20px 20px 16px calc(var(--stub) + 20px);
+  background: #fff; color: var(--ink); border-radius: var(--radius);
+  box-shadow: 0 30px 60px -24px rgba(0,0,0,.55);
+  -webkit-mask: radial-gradient(circle 9px at var(--stub) 0, #0000 98%, #000) top / 100% 51% no-repeat,
+                radial-gradient(circle 9px at var(--stub) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+          mask: radial-gradient(circle 9px at var(--stub) 0, #0000 98%, #000) top / 100% 51% no-repeat,
+                radial-gradient(circle 9px at var(--stub) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+}
+.ticket::before { /* stub: the logo's three ticks, repeated down the edge */
+  content: ""; position: absolute; left: calc(var(--stub) / 2 - 4px); top: 22px; bottom: 22px; width: 5px; border-radius: 3px;
+  /* One 68px tile of three ticks, repeated a whole number of times so no tick is cut off at the end. */
+  background: linear-gradient(180deg,
+    var(--green) 0 12px, transparent 12px 20px,
+    var(--navy) 20px 38px, transparent 38px 46px,
+    var(--teal) 46px 56px, transparent 56px) 0 0 / 100% 68px;
+  background-repeat: no-repeat round;
+}
+.ticket::after { /* perforation */
+  content: ""; position: absolute; left: calc(var(--stub) - 1px); top: 14px; bottom: 14px; width: 0;
+  border-left: 2px dashed #d5dae2;
+}
+.ticket__head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+.ticket__title { font-size: 22px; font-weight: 900; letter-spacing: -.02em; }
+.ticket__list { list-style: none; margin: 0; padding: 0; }
+.ticket__row + .ticket__row { border-top: 1px solid var(--line); }
+.ticket__link {
+  display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 14px;
+  padding: 12px 10px; margin-inline: -10px; border-radius: var(--radius-sm);
+  text-decoration: none; color: inherit; transition: background-color .15s;
+}
+.ticket__link:hover { background: var(--green-50); }
+.ticket__date { display: grid; justify-items: center; line-height: 1.05; padding: 8px 0 7px; border-radius: 8px; background: var(--bg); }
+.ticket__mon { font-size: 13px; font-weight: 700; color: var(--ink-2); }
+.ticket__day { font-size: 24px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.ticket__info { display: grid; gap: 1px; min-width: 0; }
+.ticket__when { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
+.ticket__time { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.ticket__rel { font-size: 15px; font-weight: 500; color: var(--ink-3); }
+.ticket__rel.is-soon { font-weight: 800; color: #077a54; }
+.ticket__venue { font-size: 16px; font-weight: 700; color: var(--ink); line-height: 1.3; }
+.ticket__note { justify-self: start; margin-top: 4px; padding: 2px 8px; border-radius: 6px; background: #e6f1f7; color: #0f5170; font-size: 13px; font-weight: 800; }
+.ticket__cta {
+  display: inline-flex; align-items: center; min-height: 40px; padding: 8px 16px; border-radius: 999px;
+  background: var(--green); color: var(--ink); font-size: 15px; font-weight: 700; white-space: nowrap;
+  transition: background-color .15s;
+}
+.ticket__link:hover .ticket__cta { background: #2bd99f; }
+.ticket__more {
+  display: flex; width: 100%; justify-content: center; min-height: 44px; margin-top: 4px; padding: 10px;
+  border: 0; border-top: 1px solid var(--line); background: none; cursor: pointer;
+  color: var(--navy); font-weight: 700; font-size: 15px;
+}
+.ticket__more:hover { text-decoration: underline; text-underline-offset: 3px; }
+.ticket__row[hidden] { display: none; }
+.ticket__foot { margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 14px; }
+.ticket__foot a { color: var(--navy); font-weight: 700; text-underline-offset: 3px; }
+.ticket__foot[hidden] { display: none; }
+.ticket__empty { display: grid; gap: 8px; color: var(--ink-2); }
+/* Narrow phones or large text: the buy button goes under the screening details. */
+@container ticket (max-width: 290px) {
+  .ticket__link { grid-template-columns: 44px minmax(0, 1fr); row-gap: 10px; }
+  .ticket__cta { grid-column: 1 / -1; justify-content: center; }
+}
+.ticket__release { font-size: 16px; font-weight: 800; color: #135f80; }
+.ticket__empty-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+
+/* Body: story and trailer, credits beside them, stills below. */
+.film-body {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 540px); gap: 0 64px; align-items: start;
+  padding-block: clamp(36px, 5vw, 64px) clamp(48px, 6vw, 80px);
+}
+.film-body__story { min-width: 0; }
+.film-section-title { font-size: 26px; font-weight: 900; letter-spacing: -.02em; margin-bottom: 14px; }
+.film-story { font-size: 18px; line-height: 1.65; color: var(--ink-2); max-width: 64ch; }
+.film-story p + p { margin-top: 1em; }
+.film-trailer { min-width: 0; scroll-margin-top: calc(var(--header-h) + 24px); }
+.film-trailer__frame {
+  position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden;
+  border-radius: var(--radius); background: #000;
+}
+.film-trailer__frame iframe, .film-trailer__frame img { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: cover; }
+/* Scaled so the letterbox bars of wide-screen trailers fall outside the frame; it is only a cover image. */
+.film-trailer__play img { opacity: .85; transform: scale(1.36); transition: opacity .2s, transform .4s; }
+.film-trailer__play:hover img { opacity: 1; transform: scale(1.38); }
+.film-trailer__button {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  display: inline-flex; align-items: center; gap: 8px; min-height: 52px; padding: 12px 24px 12px 18px;
+  border-radius: 999px; background: #fff; color: var(--navy); font-weight: 800; font-size: 16px;
+  box-shadow: 0 10px 30px -8px rgba(0,0,0,.6);
+}
+.film-trailer__button svg { width: 20px; height: 20px; }
+.film-credits { display: flex; flex-wrap: wrap; gap: 12px 40px; margin: 28px 0 0; padding-top: 20px; border-top: 1px solid var(--line); max-width: 64ch; }
+.film-credits dt { font-size: 14px; color: var(--ink-3); font-weight: 600; }
+.film-credits dd { margin-top: 2px; font-size: 16px; font-weight: 700; color: var(--ink); }
+.film-stills { grid-column: 1 / -1; margin-top: 56px; }
+.film-stills__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.film-stills__grid a { display: block; overflow: hidden; border-radius: var(--radius-sm); background: #dde2ea; }
+.film-stills__grid img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; transition: transform .35s; }
+.film-stills__grid a:hover img { transform: scale(1.03); }
+
+@media (max-width: 1080px) {
+  .film-hero__inner { grid-template-columns: minmax(0, 1fr) 380px; gap: 16px 36px; }
+  .film-hero__inner { --poster-w: 160px; --poster-gap: 24px; }
+  .film-body { grid-template-columns: minmax(0, 1fr) minmax(0, 400px); gap: 0 40px; }
+}
+@media (max-width: 860px) {
+  .film-hero__inner { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; padding-block: 12px 28px; gap: 12px; }
+  .film-hero__inner > * { grid-column: 1; grid-row: auto; }
+  .film-hero__main { --poster-w: 112px; --poster-gap: 18px; align-items: center; }
+  .film-hero__trailer--wide { display: none; }
+  .film-hero__trailer--narrow { display: inline-flex; justify-self: start; margin-top: 4px; }
+  .film-hero__text { padding-top: 0; }
+  .film-hero__title { font-size: clamp(28px, 7vw, 40px); }
+  .film-hero__original { font-size: 15px; margin-top: 6px; }
+  .film-facts { grid-column: 1 / -1; }
+  .ticket { margin-top: 12px; }
+  .film-body { grid-template-columns: minmax(0, 1fr); }
+  .film-trailer { margin-top: 44px; }
+}
+@media (max-width: 560px) {
+  .film-hero__main { --poster-w: 96px; --poster-gap: 16px; }
+  .film-hero__text { display: contents; }
+  .film-hero__poster { grid-row: 1; }
+  .film-hero__heading { grid-column: 2; grid-row: 1; align-self: center; }
+  .film-facts { margin-top: 4px; gap: 10px 22px; }
+  .film-facts dd { font-size: 16px; }
+  .ticket { --stub: 24px; padding: 16px 14px 12px calc(var(--stub) + 14px); }
+  .ticket::before { width: 4px; left: calc(var(--stub) / 2 - 3px); }
+  .ticket__link { grid-template-columns: 44px minmax(0, 1fr) auto; gap: 10px; padding: 10px 8px; margin-inline: -8px; }
+  .ticket__time { font-size: 19px; }
+  .ticket__cta { padding: 8px 14px; font-size: 14px; }
+  .film-story { font-size: 17px; }
+  .film-trailer { margin-top: 36px; }
+  .film-stills__grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+}
