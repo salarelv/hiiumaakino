@@ -173,9 +173,12 @@ function hiiumaa_kino_send_due_reminders( $now ) {
 			if ( $starts - HIIUMAA_KINO_REMINDER_LEAD > $now ) {
 				continue;
 			}
+			// A screening just after midnight is announced the evening before.
+			$today   = ( new DateTimeImmutable( '@' . $now ) )->setTimezone( $screening['start']->getTimezone() )->format( 'Y-m-d' );
+			$day     = $screening['start']->format( 'Y-m-d' ) === $today ? 'Täna' : 'Homme';
 			$payload = wp_json_encode( array(
 				'title' => $screening['title'],
-				'body'  => sprintf( 'Täna kell %s%s', $screening['start']->format( 'H:i' ), $screening['venue'] ? ' · ' . $screening['venue'] : '' ),
+				'body'  => sprintf( '%s kell %s%s', $day, $screening['start']->format( 'H:i' ), $screening['venue'] ? ' · ' . $screening['venue'] : '' ),
 				'icon'  => get_theme_file_uri( 'assets/img/kino-app-192.png' ),
 				'url'   => $screening['url'],
 				'tag'   => 'kino-' . $event_id,

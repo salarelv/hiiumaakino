@@ -1,6 +1,7 @@
 'use strict';
 
 self.addEventListener('push', function (event) {
+  if (!event.data) return;
   const reminder = event.data.json();
   event.waitUntil(self.registration.showNotification(reminder.title, {
     body: reminder.body,
