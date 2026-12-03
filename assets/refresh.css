@@ -514,9 +514,9 @@ main .container::before { content: none !important; display: none !important; }
   opacity: .5;
 }
 /* No still in Kinola: the poster, blurred, gives the hero the film's colours. */
-/* The film's image as a colour field, not a picture: blurred so no stray lettering from a still's
-   artwork shows behind the title or the ticket. Scaled so blurred edges and baked-in black bars fall outside. */
-.film-hero__backdrop { filter: blur(28px) saturate(1.35); transform: scale(1.3); opacity: .9; }
+/* The film's image, lightly softened so it still reads as the film behind the navy wash.
+   Scaled so blurred edges and baked-in black bars fall outside. */
+.film-hero__backdrop { filter: blur(6px) saturate(1.35); transform: scale(1.3); opacity: .9; }
 .film-hero--poster .film-hero__backdrop { opacity: 1; }
 /* Without a still the poster's colours carry the hero, so the navy wash is lighter. */
 .film-hero--poster::before {
