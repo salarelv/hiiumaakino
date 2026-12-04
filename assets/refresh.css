@@ -344,7 +344,14 @@ button { font: inherit; color: inherit; }
 }
 .showtime__cta svg { width: 14px; height: 14px; transition: transform .15s; }
 .showtime__link:hover .showtime__cta svg { transform: translateX(2px); }
-.screening-reminder { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; padding: 0 8px 4px; }
+.screening-reminder { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; padding: 0 0 4px 8px; }
+.screening-reminder__calendar {
+  display: inline-grid; place-items: center; width: 36px; height: 36px; margin: 0 -8px 0 auto;
+  border-radius: 50%; color: var(--navy); transition: background .15s;
+}
+.screening-reminder__calendar:hover { background: var(--bg); }
+.screening-reminder__calendar:focus-visible { outline: 2px solid var(--navy); outline-offset: 1px; }
+.screening-reminder__calendar svg { width: 20px; height: 20px; }
 .screening-reminder__action {
   padding: 7px 0; border: 0; background: none; color: var(--navy); font: inherit;
   font-size: 13px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer;

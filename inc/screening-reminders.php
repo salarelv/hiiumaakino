@@ -66,7 +66,9 @@ function hiiumaa_kino_screening_reminder_controls( array $screening, $title ) {
 	?>
 	<div class="screening-reminder" role="group" aria-label="<?php echo esc_attr( $label ); ?>">
 		<button type="button" class="screening-reminder__action" data-reminder="<?php echo esc_attr( $screening['event_id'] ); ?>" hidden><?php esc_html_e( 'Tuleta meelde', 'tailpress' ); ?></button>
-		<a class="screening-reminder__action" href="<?php echo esc_url( $calendar ); ?>"><?php esc_html_e( 'Lisa kalendrisse', 'tailpress' ); ?></a>
+		<a class="screening-reminder__calendar" href="<?php echo esc_url( $calendar ); ?>" aria-label="<?php esc_attr_e( 'Lisa kalendrisse', 'tailpress' ); ?>" title="<?php esc_attr_e( 'Lisa kalendrisse', 'tailpress' ); ?>">
+			<svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="14" height="12.5" rx="2"/><path d="M3 8.5h14M7 2.75v3.5M13 2.75v3.5M10 10.75v4M8 12.75h4"/></svg>
+		</a>
 		<span class="screening-reminder__status" role="status"></span>
 	</div>
 	<?php
