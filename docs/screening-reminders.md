@@ -1,6 +1,6 @@
 # Screening reminders
 
-The programme and film pages offer a one-time browser notification per screening. Visitors can turn it off from the same browser until it is sent. **Lisa kalendrisse** downloads an `.ics` file with a one-hour alert and also works when push is unavailable. A downloaded calendar event is a snapshot of the screening time.
+The programme and film pages offer a one-time browser notification per screening. Visitors can turn it off from the same browser until it is sent. **Lisa kalendrisse** downloads an `.ics` file with a one-hour alert and also works when push is unavailable. The event lasts the film's Kinola runtime, or has no end time when the film has none. A downloaded calendar event is a snapshot of the screening time.
 
 ## Enable Web Push
 

@@ -2,6 +2,7 @@
 /** Browser push and calendar reminders for individual Kinola screenings. */
 
 use Kinola\KinolaWp\Event;
+use Kinola\KinolaWp\Film;
 use Kinola\KinolaWp\Helpers;
 
 const HIIUMAA_KINO_REMINDER_LEAD = 3600;
@@ -32,11 +33,23 @@ function hiiumaa_kino_reminder_screening( $event_id ) {
 	} catch ( Exception $e ) {
 		return null;
 	}
+	// Kinola's film runtime in minutes. Event::get_film() is avoided: it throws for a missing film.
+	$film_id = $event->get_field( Film::FIELD_ID );
+	$film    = $film_id ? get_posts( array(
+		'post_type'   => Helpers::get_films_post_type(),
+		'post_status' => 'any',
+		'numberposts' => 1,
+		'fields'      => 'ids',
+		'meta_key'    => Film::FIELD_ID,
+		'meta_value'  => $film_id,
+	) ) : array();
+	$runtime = $film ? absint( get_post_meta( $film[0], 'runtime', true ) ) : 0;
 	return array(
-		'start' => $start,
-		'title' => wp_strip_all_tags( $event->get_field( 'production_title' ) ?: get_the_title( $posts[0] ) ),
-		'venue' => $event->get_venue_name(),
-		'url'   => $event->get_checkout_url(),
+		'start'   => $start,
+		'runtime' => $runtime,
+		'title'   => wp_strip_all_tags( $event->get_field( 'production_title' ) ?: get_the_title( $posts[0] ) ),
+		'venue'   => $event->get_venue_name(),
+		'url'     => $event->get_checkout_url(),
 	);
 }
 
@@ -132,7 +145,7 @@ add_action( 'template_redirect', function () {
 	}
 }, 0 );
 
-/** RFC 5545 calendar download with an alarm and no invented screening duration. */
+/** RFC 5545 calendar download with an alarm. The event lasts the film's runtime, or has no end when Kinola has none. */
 function hiiumaa_kino_screening_calendar( $event_id, array $screening ) {
 	$text = static function ( $value ) {
 		return str_replace( array( '\\', "\r\n", "\r", "\n", ',', ';' ), array( '\\\\', '\n', '\n', '\n', '\,', '\;' ), $value );
@@ -145,6 +158,7 @@ function hiiumaa_kino_screening_calendar( $event_id, array $screening ) {
 		'UID:' . $event_id . '@' . wp_parse_url( home_url(), PHP_URL_HOST ),
 		'DTSTAMP:' . gmdate( 'Ymd\THis\Z' ),
 		'DTSTART:' . gmdate( 'Ymd\THis\Z', $screening['start']->getTimestamp() ),
+		$screening['runtime'] ? 'DTEND:' . gmdate( 'Ymd\THis\Z', $screening['start']->getTimestamp() + $screening['runtime'] * 60 ) : null,
 		'SUMMARY:' . $text( $screening['title'] ),
 		'LOCATION:' . $text( $screening['venue'] ),
 		'URL:' . esc_url_raw( $screening['url'] ),
@@ -156,6 +170,7 @@ function hiiumaa_kino_screening_calendar( $event_id, array $screening ) {
 		'END:VEVENT',
 		'END:VCALENDAR',
 	);
+	$lines = array_values( array_filter( $lines ) );
 	foreach ( $lines as &$line ) {
 		// Fold long lines at UTF-8 character boundaries, counting bytes including the continuation space.
 		$folded = '';
