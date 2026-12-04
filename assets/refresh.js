@@ -160,6 +160,7 @@
   /* ---- Programme filters ---- */
   var films = Array.prototype.slice.call(document.querySelectorAll('.films > .film'));
   if (!films.length) return;
+  var filmList = films[0].parentNode;
   var filters = document.querySelector('.filters');
   var status = document.querySelector('.filters__status');
   var empty = document.querySelector('.empty');
@@ -202,6 +203,20 @@
       film.hidden = visible === 0;
       shows += visible;
       if (visible) filmsShown++;
+    });
+    var orderedFilms = films;
+    if (state.day !== 'all') {
+      // The first visible screening in chronological order sets the film's position.
+      var matchingFilms = new Set();
+      screenings.forEach(function (s) {
+        if (!s.el.hidden) matchingFilms.add(s.film);
+      });
+      orderedFilms = Array.from(matchingFilms);
+    }
+    var nextFilm = filmList.firstElementChild;
+    orderedFilms.forEach(function (film) {
+      if (film === nextFilm) nextFilm = nextFilm.nextElementSibling;
+      else filmList.insertBefore(film, nextFilm);
     });
     venueBtns.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.filterVenue === state.venue)); });
     dayBtns.forEach(function (b) {
