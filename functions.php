@@ -2,6 +2,7 @@
 require_once get_template_directory() . '/inc/upcoming-films.php';
 require_once get_template_directory() . '/inc/programme.php';
 require_once get_template_directory() . '/inc/film.php';
+require_once get_template_directory() . '/inc/screening-reminders.php';
 
 /**
  * Theme setup.

@@ -89,6 +89,7 @@ function hiiumaa_kino_film_page_data( Film $film, array $events ) {
 		/* @var Event $event */
 		$start        = Helpers::format_datetime( $event->get_field( 'time' ) );
 		$screenings[] = array(
+			'event_id' => $event->get_remote_id(),
 			'start'    => $start,
 			'iso'      => $start->format( 'Y-m-d\TH:i' ),
 			'day'      => $start->format( 'Y-m-d' ),

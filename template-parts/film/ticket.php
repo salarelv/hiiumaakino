@@ -48,6 +48,7 @@ $count      = count( $screenings );
 						</span>
 						<span class="ticket__cta" aria-hidden="true"><?php esc_html_e( 'Osta pilet', 'tailpress' ); ?></span>
 					</a>
+					<?php hiiumaa_kino_screening_reminder_controls( $s, $f['title'] ); ?>
 				</li>
 			<?php endforeach; ?>
 		</ol>

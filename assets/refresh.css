@@ -322,9 +322,11 @@ button { font: inherit; color: inherit; }
 .film__count { font-size: 13px; color: var(--ink-3); font-weight: 600; }
 
 .showtimes { grid-area: times; display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 10px; align-content: start; }
+/* Ticket cards share one row track and reminder rows another, so a status message never stretches the other cards. */
+.showtime { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 0; }
+@supports not (grid-template-rows: subgrid) { .showtime { grid-row: auto; grid-template-rows: 1fr auto; } }
 .showtime[hidden] { display: none; }
 .showtime__link {
-  height: 100%;
   display: grid; grid-template-rows: auto 1fr auto; gap: 2px;
   padding: 12px 12px 12px 14px;
   border-radius: var(--radius-sm); background: var(--bg); text-decoration: none;
@@ -344,6 +346,48 @@ button { font: inherit; color: inherit; }
 }
 .showtime__cta svg { width: 14px; height: 14px; transition: transform .15s; }
 .showtime__link:hover .showtime__cta svg { transform: translateX(2px); }
+.screening-reminder { display: flex; flex-wrap: wrap; align-items: center; align-content: start; align-self: start; gap: 0 12px; padding: 0 0 4px 8px; }
+.screening-reminder__calendar {
+  display: inline-grid; place-items: center; width: 36px; height: 36px; margin: 0 -8px 0 auto;
+  border-radius: 50%; color: var(--navy); transition: background .15s;
+}
+.screening-reminder__calendar:hover { background: var(--bg); }
+.screening-reminder__calendar:focus-visible { outline: 2px solid var(--navy); outline-offset: 1px; }
+.screening-reminder__calendar svg { width: 20px; height: 20px; }
+.screening-reminder__action {
+  padding: 7px 0; border: 0; background: none; color: var(--navy); font: inherit;
+  font-size: 13px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
+.screening-reminder__action[hidden] { display: none; }
+/* The bell is a CSS mask because the script replaces the button text. Filled while a reminder is on. */
+button.screening-reminder__action { display: inline-flex; align-items: center; gap: 6px; }
+button.screening-reminder__action[hidden] { display: none; }
+button.screening-reminder__action::before {
+  content: ""; flex: none; width: 16px; height: 16px; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 2.75a4.75 4.75 0 0 0-4.75 4.75v2.9L3.75 13.5h12.5l-1.5-3.1V7.5A4.75 4.75 0 0 0 10 2.75zM8.25 15.75a1.75 1.75 0 0 0 3.5 0'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 2.75a4.75 4.75 0 0 0-4.75 4.75v2.9L3.75 13.5h12.5l-1.5-3.1V7.5A4.75 4.75 0 0 0 10 2.75zM8.25 15.75a1.75 1.75 0 0 0 3.5 0'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+button.screening-reminder__action.is-saved::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='black' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 2.75a4.75 4.75 0 0 0-4.75 4.75v2.9L3.75 13.5h12.5l-1.5-3.1V7.5A4.75 4.75 0 0 0 10 2.75zM8.25 15.75a1.75 1.75 0 0 0 3.5 0'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='black' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 2.75a4.75 4.75 0 0 0-4.75 4.75v2.9L3.75 13.5h12.5l-1.5-3.1V7.5A4.75 4.75 0 0 0 10 2.75zM8.25 15.75a1.75 1.75 0 0 0 3.5 0'/%3E%3C/svg%3E"); }
+.screening-reminder__action:disabled { opacity: .6; cursor: wait; }
+.reminder-guide {
+  width: min(420px, calc(100vw - 32px)); padding: 24px; border: 0; border-radius: var(--radius);
+  background: var(--surface); color: var(--ink); box-shadow: var(--shadow);
+}
+.reminder-guide::backdrop { background: rgba(2, 22, 56, .5); }
+.reminder-guide__icon { display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 14px; border-radius: 50%; background: var(--green-50); color: #077a54; }
+.reminder-guide__icon svg { width: 22px; height: 22px; }
+.reminder-guide__title { margin: 0 0 8px; font-size: 20px; font-weight: 800; line-height: 1.25; }
+.reminder-guide__text { margin: 0 0 18px; font-size: 15px; line-height: 1.5; color: var(--ink-2); }
+.reminder-guide__steps { display: grid; gap: 12px; margin: 0 0 22px; padding: 0; list-style: none; counter-reset: step; }
+.reminder-guide__steps li { counter-increment: step; display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; line-height: 1.35; }
+.reminder-guide__steps li::before {
+  content: counter(step); flex: none; display: grid; place-items: center; width: 28px; height: 28px;
+  border-radius: 50%; background: var(--bg); font-size: 14px; font-weight: 800; color: var(--navy);
+}
+.reminder-guide__share { display: inline-grid; place-items: center; color: var(--teal); }
+.reminder-guide__share svg { width: 20px; height: 20px; }
+.reminder-guide__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.screening-reminder__status:not(:empty) { flex-basis: 100%; padding-bottom: 5px; font-size: 13px; color: var(--ink-2); }
+.screening-reminder__status:empty { position: absolute; }
 
 @media (max-width: 1000px) {
   .films > .film { grid-template-columns: 112px minmax(0,1fr); grid-template-areas: "poster head" "poster times"; gap: 12px 20px; }
