@@ -368,6 +368,24 @@ button.screening-reminder__action::before {
 }
 button.screening-reminder__action.is-saved::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='black' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 2.75a4.75 4.75 0 0 0-4.75 4.75v2.9L3.75 13.5h12.5l-1.5-3.1V7.5A4.75 4.75 0 0 0 10 2.75zM8.25 15.75a1.75 1.75 0 0 0 3.5 0'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='black' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 2.75a4.75 4.75 0 0 0-4.75 4.75v2.9L3.75 13.5h12.5l-1.5-3.1V7.5A4.75 4.75 0 0 0 10 2.75zM8.25 15.75a1.75 1.75 0 0 0 3.5 0'/%3E%3C/svg%3E"); }
 .screening-reminder__action:disabled { opacity: .6; cursor: wait; }
+.reminder-guide {
+  width: min(420px, calc(100vw - 32px)); padding: 24px; border: 0; border-radius: var(--radius);
+  background: var(--surface); color: var(--ink); box-shadow: var(--shadow);
+}
+.reminder-guide::backdrop { background: rgba(2, 22, 56, .5); }
+.reminder-guide__icon { display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 14px; border-radius: 50%; background: var(--green-50); color: #077a54; }
+.reminder-guide__icon svg { width: 22px; height: 22px; }
+.reminder-guide__title { margin: 0 0 8px; font-size: 20px; font-weight: 800; line-height: 1.25; }
+.reminder-guide__text { margin: 0 0 18px; font-size: 15px; line-height: 1.5; color: var(--ink-2); }
+.reminder-guide__steps { display: grid; gap: 12px; margin: 0 0 22px; padding: 0; list-style: none; counter-reset: step; }
+.reminder-guide__steps li { counter-increment: step; display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; line-height: 1.35; }
+.reminder-guide__steps li::before {
+  content: counter(step); flex: none; display: grid; place-items: center; width: 28px; height: 28px;
+  border-radius: 50%; background: var(--bg); font-size: 14px; font-weight: 800; color: var(--navy);
+}
+.reminder-guide__share { display: inline-grid; place-items: center; color: var(--teal); }
+.reminder-guide__share svg { width: 20px; height: 20px; }
+.reminder-guide__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .screening-reminder__status:not(:empty) { flex-basis: 100%; padding-bottom: 5px; font-size: 13px; color: var(--ink-2); }
 .screening-reminder__status:empty { position: absolute; }
 

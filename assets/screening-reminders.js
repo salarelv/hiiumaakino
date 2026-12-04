@@ -21,10 +21,66 @@
     button.parentElement.querySelector('.screening-reminder__status').textContent = message;
   }
 
+  const bellIcon = '<svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.75a4.75 4.75 0 0 0-4.75 4.75v2.9L3.75 13.5h12.5l-1.5-3.1V7.5A4.75 4.75 0 0 0 10 2.75zM8.25 15.75a1.75 1.75 0 0 0 3.5 0"/></svg>';
+  const shareIcon = '<svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 12.5V2.75M6.75 6 10 2.75 13.25 6M6.5 9H5.25a1 1 0 0 0-1 1v6.25a1 1 0 0 0 1 1h9.5a1 1 0 0 0 1-1V10a1 1 0 0 0-1-1H13.5"/></svg>';
+  let dialog;
+
+  function element(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    return node;
+  }
+
+  // Explain the next step before the browser's own prompt, or how to install on iOS.
+  function guide(kind, button, onContinue) {
+    if (!dialog) {
+      dialog = element('dialog', 'reminder-guide');
+      dialog.setAttribute('aria-labelledby', 'reminder-guide-title');
+      dialog.addEventListener('click', function (event) { if (event.target === dialog) dialog.close(); });
+      document.body.append(dialog);
+    }
+    const icon = element('span', 'reminder-guide__icon');
+    icon.innerHTML = bellIcon;
+    const title = element('h2', 'reminder-guide__title', labels[kind + 'Title']);
+    title.id = 'reminder-guide-title';
+    const actions = element('div', 'reminder-guide__actions');
+    const content = [icon, title, element('p', 'reminder-guide__text', labels[kind + 'Text'])];
+    if (kind === 'install') {
+      const steps = element('ol', 'reminder-guide__steps');
+      labels.installSteps.forEach(function (text, index) {
+        const step = element('li', '', text);
+        if (index === 0) step.insertAdjacentHTML('beforeend', ' <span class="reminder-guide__share">' + shareIcon + '</span>');
+        steps.append(step);
+      });
+      content.push(steps);
+      const calendar = element('a', 'btn btn--outline', labels.calendar);
+      calendar.href = button.parentElement.querySelector('.screening-reminder__calendar').href;
+      calendar.addEventListener('click', function () { dialog.close(); });
+      const close = element('button', 'btn btn--primary', labels.close);
+      close.type = 'button';
+      close.addEventListener('click', function () { dialog.close(); });
+      actions.append(calendar, close);
+    } else {
+      const dismiss = element('button', 'btn btn--outline', labels.dismiss);
+      dismiss.type = 'button';
+      dismiss.addEventListener('click', function () { dialog.close(); });
+      const next = element('button', 'btn btn--primary', labels.continue);
+      next.type = 'button';
+      // The browser only shows its permission prompt from a click, so continue inside this handler.
+      next.addEventListener('click', function () { dialog.close(); onContinue(); });
+      actions.append(dismiss, next);
+    }
+    content.push(actions);
+    dialog.replaceChildren.apply(dialog, content);
+    dialog.showModal();
+    actions.lastChild.focus();
+  }
+
   if (appleMobile && !installed) {
     buttons.forEach(function (button) {
       button.hidden = false;
-      button.addEventListener('click', function () { status(button, labels.install); });
+      button.addEventListener('click', function () { guide('install', button); });
     });
     return;
   }
@@ -120,7 +176,13 @@
       });
     }
     buttons.forEach(function (button) {
-      button.addEventListener('click', function () { toggle(button); });
+      button.addEventListener('click', function () {
+        if (!subscription && Notification.permission === 'default') {
+          guide('permission', button, function () { toggle(button); });
+        } else {
+          toggle(button);
+        }
+      });
     });
     window.addEventListener('focus', function () { refresh().catch(function () {}); });
     await refresh();

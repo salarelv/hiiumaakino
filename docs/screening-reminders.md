@@ -20,4 +20,4 @@ If the site uses a page cache or CDN, purge its cache after setup. The service w
 
 The job reads the current imported screening time. An 18:30 screening is due at 17:30, and an 18:40 screening is due at the 17:45 check. If a visitor opts in less than an hour ahead, the job sends at the next check before showtime. Failed deliveries are retried while the screening is still ahead. The job removes reminders for cancelled or past screenings and browser subscriptions the push provider reports as expired.
 
-iPhone and iPad visitors need iOS or iPadOS 16.4 or later and must open the site from a Home Screen install before granting notification permission.
+iPhone and iPad visitors need iOS or iPadOS 16.4 or later and must open the site from a Home Screen install before granting notification permission. Tapping „Tuleta meelde“ in Safari opens a short install guide instead. Other browsers explain the permission prompt in a short dialog before the browser asks for permission.
