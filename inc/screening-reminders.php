@@ -86,6 +86,7 @@ add_action( 'wp_enqueue_scripts', function () {
 		'labels' => array(
 			'add'      => __( 'Tuleta meelde', 'tailpress' ),
 			'cancel'   => __( 'Tühista meeldetuletus', 'tailpress' ),
+			'cancelShort' => __( 'Tühista', 'tailpress' ),
 			'saved'    => __( 'Meeldetuletus on sisse lülitatud.', 'tailpress' ),
 			'removed'  => __( 'Meeldetuletus on tühistatud.', 'tailpress' ),
 			'sent'     => __( 'Meeldetuletus on saadetud.', 'tailpress' ),

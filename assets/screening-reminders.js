@@ -46,7 +46,11 @@
     const state = states.get(button.dataset.reminder);
     button.hidden = state === 'sent';
     button.disabled = busy.has(button.dataset.reminder);
-    button.textContent = state === 'saved' ? labels.cancel : labels.add;
+    // The filled bell and status line show that a reminder is on, so the visible cancel label stays short.
+    button.textContent = state === 'saved' ? labels.cancelShort : labels.add;
+    button.classList.toggle('is-saved', state === 'saved');
+    if (state === 'saved') button.setAttribute('aria-label', labels.cancel);
+    else button.removeAttribute('aria-label');
     status(button, state === 'saved' || state === 'sent' ? labels[state] : '');
   }
 
