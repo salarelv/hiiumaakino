@@ -7,6 +7,7 @@ The programme and film pages offer a one-time browser notification per screening
 On the HTTPS WordPress site, keep Kinola active and use the `Europe/Tallinn` site timezone. Web Push requires 64-bit PHP 8.1 or later with the cURL, mbstring and OpenSSL extensions in both the web and CLI runtimes.
 
 1. Run `composer install --no-dev --optimize-autoloader` in the theme directory or include the resulting `vendor/` directory with the deployed theme.
+   `composer.json` replaces `paragonie/sodium_compat` because WordPress bundles its own copy and loads it when PHP lacks the sodium extension. Loading a second, newer copy from `vendor/` breaks WordPress. Web Push only uses P-256 keys through OpenSSL.
 2. From the WordPress directory, run `wp hiiumaa-reminders keys` once and copy the two definitions into `wp-config.php`. Keep the private key in that configuration and keep the same key pair across deployments. Replacing it invalidates existing browser subscriptions.
 3. Run `wp hiiumaa-reminders install` to create the reminder table. Run `wp hiiumaa-reminders send` once to verify that the CLI can load the configuration.
 4. Schedule a server cron job at `:00`, `:15`, `:30` and `:45`. Keep the existing Kinola import running without site traffic as well. If the host has no separate job for WordPress cron, both jobs can run from one crontab entry. Replace the paths with the host's actual paths and run the job as the site user.
